@@ -57,6 +57,9 @@ li i{width:12px;height:12px;border-radius:3px}li span{grid-column:2/-1;color:var
 li .more{grid-column:2/-1;margin:0}li .more ul{margin:0 0 6px}
 li em{grid-column:2/-1;font-style:normal;font-weight:600;font-size:15px;color:var(--gold)}li em:empty{display:none}
 #board{margin:18px 0;padding:18px 16px;text-align:center;border:2px solid var(--gold);border-radius:14px;background:#ffffff12}#board p{margin:0;font-size:19px}#board p+p,#board .soft{font-size:16px}#board button{margin-top:12px;min-height:46px}.pct{font:800 clamp(64px,16vw,92px)/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+#names{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#ffffff12}#names[hidden],#names [hidden]{display:none}#names h3{margin:0 0 8px;font:800 26px/1.1 "Barlow Condensed",sans-serif}#names p{margin:8px 0 0;font-size:16px}#names>button{margin-top:12px;min-height:46px;font-size:18px}
+.who{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:9px 8px;border-top:1px solid var(--line);font-size:18px}.who span{overflow-wrap:anywhere}.who b:first-child{color:var(--gold)}.who.you{background:#ffc85726;border-radius:8px;font-weight:700}
+#nf{margin-top:14px}#nf label{display:block;font-weight:700;margin-bottom:6px}#nf .row{flex-wrap:nowrap}#nf input{flex:1 1 0}#nf button{flex:none}
 #sponsor{width:min(600px,100% - 24px);margin:16px auto 0}
 footer{margin-top:auto;padding:190px 16px 12px;font-size:13px;color:#f0d6c8;text-align:center;text-shadow:0 1px 4px #000}footer p{max-width:760px;margin:auto}
 @media(min-width:960px){#bar{display:none}#rail{display:block;position:fixed;right:34px;top:110px;bottom:130px;width:4px;border-radius:2px;background:#ffffff40}
@@ -114,8 +117,8 @@ const BANK=[
 'Figure skating;Fly fishing|fishing;Freeride|freeride skiing;Gymnastics;MMA|mixed martial arts;Pickleball;Powerlifting;Taekwondo|tae kwon do;Curling;Kayaking|kayak',
 'Team Handball|handball;Ice Hockey|ACHA hockey|hockey']},
 {id:'nearby',g:'du',c:1,strip:'the|cafe|coffee|bar|restaurant|house|haus|and',q:'Name a restaurant, bar or coffee shop near DU, South Pearl included',t:[
-'Anthony\'s Pizza|anthonys;Beau Jo\'s Pizza|beau jos;Chick-fil-A|chick fil a|chickfila;Chipotle|original chipotle;Crimson & Gold Tavern|crimson gold|c and g;Einstein Bros. Bagels|einsteins|einstein bros|einstein;Illegal Pete\'s;Jerusalem|jerusalem restaurant;Jimmy John\'s;Qdoba;Snarf\'s|snarfs sandwiches;Starbucks;The Pioneer|pio|the pio',
-'Bonnie Brae Ice Cream|bonnie brae;Campus Lounge;Fat Shack;Holi Jelli|jelly|jelly cafe|jelli|holi jelly|jelly u;Insomnia Cookies|insomnia;Istanbul Turkish Cafe & Bakery|istanbul|istanbul bakery;Kaladi Coffee Roasters|kaladi|kaladis|kaladi brothers|kaladi coffee;Lil Coffee Shop|lil coffee|lil coffea|lil coffea shop|lcs;Mustard\'s Last Stand|mustards;Noodles & Company|noodles;Park Burger;Spanky\'s|spankys roadhouse',
+'Anthony\'s Pizza|anthonys;Beau Jo\'s Pizza|beau jos;Chick-fil-A|chick fil a|chickfila;Chipotle|original chipotle;Buffalo Bills|Bills;The Stadium Inn|Stad;Crimson & Gold Tavern|crimson gold|c and g;Einstein Bros. Bagels|einsteins|einstein bros|einstein;Illegal Pete\'s;Jerusalem|jerusalem restaurant;Jimmy John\'s;Qdoba;Snarf\'s|snarfs sandwiches;Starbucks;The Pioneer|pio|the pio',
+'Redacted|No name;Bonnie Brae Ice Cream|bonnie brae;Campus Lounge;Fat Shack;Holi Jelli|jelly|jelly cafe|jelli|holi jelly|jelly u;Insomnia Cookies|insomnia;Istanbul Turkish Cafe & Bakery|istanbul|istanbul bakery;Kaladi Coffee Roasters|kaladi|kaladis|kaladi brothers|kaladi coffee;Lil Coffee Shop|lil coffee|lil coffea|lil coffea shop|lcs;Mustard\'s Last Stand|mustards;Noodles & Company|noodles;Park Burger;Spanky\'s|spankys roadhouse',
 'Bardo Coffee House|bardo;Blue Bonnet;Cherry Cricket;Corvus Coffee|corvus;Devil\'s Food Bakery|devils food;Hazel Bar|hazel;Homegrown Tap & Dough|homegrown;Izakaya Den|izakaya;La Belle Rosette|la belle;Little Man Ice Cream|little man;Ototo;Perdida;Saucy\'s Southern BBQ|saucys;Seoul Bowl|soul bowl|cafe seoul;Sexy Pizza;Snooze;Steam Espresso Bar|steam;Stella\'s Coffee Haus|stellas;Sukiya Ramen|sukiya;Sushi Den;Sweet Cow|sweetcow;Voodoo Doughnut|voodoo;Duffeyroll|duffeyroll cafe bakery|duffyroll',
 'Bird Denver|bird;Breakfast Queen;Esters Virginia Village|esters;Kaos Pizzeria|kaos|kaos pizza;Mutiny|mutiny information cafe|mutiny comics and coffee;Nixon\'s Coffee House|nixons;Platt Park Brewing|platt park;Que Bueno Suerte;Reunion Bread|reunion;The Post Chicken & Beer|post|post chicken|the post colorado;Uno Mas Taqueria|uno mas;Hoja;Sobo 151;Jack\'s on Pearl|jacks;Lavender Coffee|lavender;Tokyo Premium Bakery;Crown Burgers|crown burger',
 'Stir-Pan Creamery|stir pan']},
@@ -206,7 +209,7 @@ const BANK=[
 {id:'dispensaries',g:'du',c:1,strip:'the|dispensary|dispensaries|cannabis|weed|marijuana|denver|company|superstore',q:'Name a dispensary near the DU campus',t:[
 'Native Roots|native roots du',
 'Every Day Weed|everyday weed|edw|star buds|star buds du',
-'Colorado Harvest Company|colorado harvest;Cookies|cookies denver;Good Chemistry|good chem;Lightshade|light shade;LivWell|liv well',
+'Colorado Harvest Company|colorado harvest;Cookies|cookies denver;Elite Cannabis|Elite;Good Chemistry|good chem;Lightshade|light shade;LivWell|liv well',
 'Apothecary Farms;Del Mundo;Fired Cannabis|fired;High Rollers;Lit Dispensary|lit|lit cannabis;Makena;Meadows Dispensary|meadows;Oasis Cannabis Superstore|oasis;Opuntia Cannabis|opuntia|solace meds;Reefer Madness;Space Jam|ganja gourmet;The Green Depot|green depot;The Herbal Center|herbal center;The Kind Room|kind room',
 'Back to the Garden']},
 {id:'art',g:'du',strip:'the|a|statue|sculpture|memorial|monument|bust|busts|mural|murals|tower|chapel|portrait|du',q:'Name a monument, artwork or memorial on the DU campus',t:[
@@ -299,13 +302,30 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('dukrillion-'+k))??
 /* ---------- Leaderboard. Paste the Supabase project URL and publishable key here to turn it on. The key is meant to be public. */
 const ONLINE={url:'https://wngjobbhkdbmxwgfearf.supabase.co',key:'sb_publishable_H1X9Z9j9RZQh9W2iyr0kRg_FzYK9Mmn'};
 const me=()=>{let i=get('player',null);if(!i){i=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));put('player',i)}return i};
-async function compare(r,d){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
- try{const q=await fetch(ONLINE.url.replace(/\/+$/,'')+'/rest/v1/rpc/finish_climb',{method:'POST',signal:c.signal,headers:{apikey:ONLINE.key,'Content-Type':'application/json'},body:JSON.stringify({p_day:d,p_player:me(),p_answers:r.map(x=>({id:x.id,a:x.u?norm(x.a)||x.a:x.a,p:x.p}))})});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
+async function ask(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
+ try{const q=await fetch(ONLINE.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{apikey:ONLINE.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
+const compare=(r,d)=>ask('finish_climb',{p_day:d,p_player:me(),p_answers:r.map(x=>({id:x.id,a:x.u?norm(x.a)||x.a:x.a,p:x.p}))});
+/* Nickname leaderboard. A saved nickname is added once per climb, so a name removed in Supabase stays removed. */
+const NICK={letters:'Use 1 to 16 letters or numbers.',word:'Please pick a different nickname.',taken:'Someone has that nickname today. Try another.',closed:'This climb is closed, so names can no longer change.'};
+async function names(d,want){const b=$('names');if(!b)return;const saved=get('nick',''),add=want??(saved&&get('named',0)!==d?saved:null);let s;
+ try{s=await ask('climb_names',{p_day:d,p_player:me(),...(add?{p_name:add}:{})});if(!Array.isArray(s?.top))throw Error()}catch(e){if(!b.isConnected)return;if(e.message==='404'){b.hidden=true;return}
+  if(want&&$('nmsg')){$('nmsg').textContent='Could not save. Check your connection and try again.';return}
+  b.hidden=false;b.innerHTML='<p class="soft">Could not load the leaderboard.</p><button type="button" class="alt" id="nagain">Try again</button>';$('nagain').onclick=()=>names(d);return}
+ if(!b.isConnected)return;if(add&&!s.problem){put('nick',add);put('named',d)}
+ if(want&&s.problem){$('nmsg').textContent=NICK[s.problem]||NICK.word;$('nick').focus();return}
+ const m=s.mine,row=x=>`<div class="who${x.you?' you':''}"><b>${fmt(x.place)}</b><span>${esc(x.name)}${x.you?' (you)':''}</span><b>${x.pts}</b></div>`;
+ b.hidden=false;b.innerHTML=`<h3>Today's leaderboard</h3>${s.top.map(row).join('')||'<p class="soft">No nicknames yet. Be the first.</p>'}${m&&!s.top.some(x=>x.you)?row(m):''}${m?'<button type="button" class="alt" id="nedit">Change nickname</button>':''}<form id="nf"${m?' hidden':''}><label for="nick">${m?'New nickname':'Add your nickname'}</label><div class="row"><input id="nick" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button>Save</button></div><p class="soft" id="nmsg" role="status">Everyone who plays can see it.</p></form>`;
+ $('nick').value=m?m.name:saved;if(add&&s.problem)$('nmsg').textContent=NICK[s.problem]||NICK.word;
+ if(m)$('nedit').onclick=()=>{$('nedit').hidden=true;$('nf').hidden=false;$('nick').focus();$('nick').select()};
+ $('nf').onsubmit=async v=>{v.preventDefault();const w=$('nick').value.trim().replace(/\s+/g,' ');if(!w){$('nmsg').textContent=NICK.letters;return}const k=$('nf').querySelector('button');k.disabled=true;$('nmsg').textContent='Saving...';await names(d,w);k.disabled=false}}
+let shownDay=0,shownRes=null;
+/* Coming back to the final screen later refreshes the numbers, or moves on to the new day */
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!$('board')||document.activeElement?.id==='nick')return;if(dayNo()!==shownDay)home();else standing(shownRes,shownDay)});
 const people=n=>n===1?'1 other person':fmt(n)+' other people';
 /* Fills in the comparison on the final screen of a daily climb */
-async function standing(r,d){const b=$('board');if(!b)return;b.innerHTML='<p class="soft">Comparing you with other climbers...</p>';let s;
+async function standing(r,d){const b=$('board');if(!b)return;if(!b.firstChild)b.innerHTML='<p class="soft">Comparing you with other climbers...</p>';let s;
  try{s=await compare(r,d);if(!Number.isInteger(s?.others)||!s.same)throw Error()}catch{if(!b.isConnected)return;b.innerHTML='<p class="soft">Could not load how others did.</p><button type="button" class="alt" id="again">Try again</button>';$('again').onclick=()=>standing(r,d);return}
- if(!b.isConnected)return;const n=s.others;
+ if(!b.isConnected)return;names(d);const n=s.others;
  b.innerHTML=n?`<p>You did better than</p><div class="pct">${Math.floor(s.beat/n*100)}%</div><p>of people today</p><p class="soft">Place ${fmt(s.place)} of ${fmt(n+1)}</p>`:'<p><b>You are the first to finish today.</b></p><p class="soft">Come back later to see how you compare.</p>';
  if(n)document.querySelectorAll('[data-same]').forEach(e=>{const x=r[e.dataset.same],k=+s.same[x.id]||0;e.textContent=x.a?(k?people(k)+' gave this answer':'Nobody else gave this answer'):(k?people(k)+' had no answer too':'Everyone else had an answer')})}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -446,7 +466,7 @@ function others(x){const p=P(x.id);if(!p)return '';return `<details class="more"
 function start(mode){const d=dayNo();let ids=dailyIds(d);if(mode==='practice'){ids=BANK.map(p=>p.id);for(let i=ids.length-1;i;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}ids=ids.slice(0,7)}
  S={mode,day:d,ids,res:[],phase:"ask",end:Date.now()+3e3+SECS*1e3};put("run",S);draw()}
 function home(){clearInterval(tick);const d=dayNo(),done=days[d];if(done)return result(done,'daily',d);hike(0);
- app.className="open";app.innerHTML=`<h1>Crimsillion</h1><p style="font-size:20px">Seven prompts about DU. The rarer your answer, the higher you climb.</p><div class="row" style="margin-top:22px"><button id="go">Start daily climb</button><button id="pr" class="alt">Start practice</button></div>${rank()}<details><summary>How to play</summary><div>You get 25 seconds per prompt. Wrong guesses are free, and your first accepted answer locks in. Other answers show up after the climb. Everyone gets the same climb each day. Practice adds Colorado prompts.${ONLINE.url?' When you finish a daily climb, your score and answers are saved without your name, so everyone can compare.':''}<ul>${TIER.map((t,i)=>`<li><i style="background:${TC[i]}"></i><b>${t}</b><b>${PTS[i]} points</b></li>`).join("")}</ul></div></details>`;
+ app.className="open";app.innerHTML=`<h1>Crimsillion</h1><p style="font-size:20px">Seven prompts about DU. The rarer your answer, the higher you climb.</p><div class="row" style="margin-top:22px"><button id="go">Start daily climb</button><button id="pr" class="alt">Start practice</button></div>${rank()}<details><summary>How to play</summary><div>You get 25 seconds per prompt. Wrong guesses are free, and your first accepted answer locks in. Other answers show up after the climb. Everyone gets the same climb each day. Practice adds Colorado prompts.${ONLINE.url?' When you finish a daily climb, your score and answers are saved so everyone can compare. Your answers are never shown with a name, and adding a nickname to the leaderboard is up to you.':''}<ul>${TIER.map((t,i)=>`<li><i style="background:${TC[i]}"></i><b>${t}</b><b>${PTS[i]} points</b></li>`).join("")}</ul></div></details>`;
  $('go').onclick=()=>start('daily');$('pr').onclick=()=>start('practice')}
 function lock(a){clearInterval(tick);const id=S.ids[S.res.length];S.res.push(a?{id,a:a.n,t:a.t,p:PTS[a.t],u:a.u}:{id,a:'',p:0});S.phase='show';if(S.res.length===7){feet+=alt(sum(S.res))-BASE;put("feet",feet)}tone(a?[[440,0,.18],[554,.09,.18],[659,.18,.25],...(a.t>2?[[880,.28,.5]]:[])]:[[220,0,.2],[175,.14,.3]]);
  if(S.res.length===7&&S.mode==='daily'){days[S.day]=S.res;put('days',days)}put('run',S);draw();if(a&&a.t===4)snow()}
@@ -470,9 +490,9 @@ function draw(){clearInterval(tick);app.className="";const n=S.res.length;hike(s
 function result(r,mode,d){app.className="";clearInterval(tick);const pts=sum(r),e=alt(pts),all=Object.values(days).map(sum);hike(pts);
  app.innerHTML=pips(r,-1)+`<div class="big" style="color:var(--gold)">${fmt(e)} ft</div><h2>${pts===700?'You summited Mount Elbert':'You made it to '+mark(e)}</h2><p class="soft">${mode==='daily'?'Daily climb':'Practice'}, ${pts} of 700 points</p>
  <div class="row"><button id="copy">Copy score</button><button id="pr" class="alt">Start practice</button>${mode==='practice'?'<button id="hm" class="alt">Daily climb</button>':''}${missed.length?'<button id="ms" class="alt">Copy missed answers</button>':''}</div><p id="msg" role="status"></p>
- ${mode==='daily'&&ONLINE.url?'<div id="board" role="status"></div>':''}${rank()}<div class="stats"><div><b>${all.length}</b>Climbs</div><div><b>${streak()}</b>Streak</div><div><b>${Math.max(0,...all)}</b>Best</div><div><b>${all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):0}</b>Average</div></div>
+ ${mode==='daily'&&ONLINE.url?'<div id="board" role="status"></div><div id="names" hidden></div>':''}${rank()}<div class="stats"><div><b>${all.length}</b>Climbs</div><div><b>${streak()}</b>Streak</div><div><b>${Math.max(0,...all)}</b>Best</div><div><b>${all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):0}</b>Average</div></div>
  ${days[dayNo()]?`<p class="soft">Next climb in ${until()}.</p>`:''}<ul>${r.map((x,i)=>line(x.a?TC[x.t]:'#7a4a52',x.a||'No answer',x.p,(P(x.id)||{q:''}).q).replace('</li>',()=>`<em data-same="${i}"></em>`+others(x)+'</li>')).join('')}</ul>`;
- standing(r,d);$('pr').onclick=()=>start('practice');if($("ms"))$("ms").onclick=async()=>{const s=missed.map(m=>m.join(": ")).join("\n");try{await navigator.clipboard.writeText(s);$("msg").textContent="Copied "+missed.length+" missed answers."}catch{$("msg").style.whiteSpace="pre-line";$("msg").textContent=s}};if($('hm'))$('hm').onclick=home;
+ shownDay=d;shownRes=r;standing(r,d);$('pr').onclick=()=>start('practice');if($("ms"))$("ms").onclick=async()=>{const s=missed.map(m=>m.join(": ")).join("\n");try{await navigator.clipboard.writeText(s);$("msg").textContent="Copied "+missed.length+" missed answers."}catch{$("msg").style.whiteSpace="pre-line";$("msg").textContent=s}};if($('hm'))$('hm').onclick=home;
  $('copy').onclick=async()=>{const s=`Crimsillion ${mode==='daily'?'daily climb':'practice'}\n${r.map(x=>x.a?SQ[x.t]:'⬛').join('')}\n${fmt(e)} ft, ${pts}/700`;try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied. Paste it in the group chat.'}catch{$('msg').style.whiteSpace='pre-line';$('msg').textContent=s}}}
 /* Phone keyboards cover the page without resizing it. Keep the answer box and buttons in the part that is still visible, plus the question when there is room. */
 const vv=window.visualViewport;

@@ -313,7 +313,7 @@ async function names(d,want){const b=$('names');if(!b)return;const saved=get('ni
   b.hidden=false;b.innerHTML='<p class="soft">Could not load the leaderboard.</p><button type="button" class="alt" id="nagain">Try again</button>';$('nagain').onclick=()=>names(d);return}
  if(!b.isConnected)return;if(add&&!s.problem){put('nick',add);put('named',d)}
  if(want&&s.problem){$('nmsg').textContent=NICK[s.problem]||NICK.word;$('nick').focus();return}
- const m=s.mine,L=s.top,cut=L.length>30&&!b.dataset.all?25:L.length,own=L.find(x=>x.you)||m,row=x=>`<div class="who${x.you?' you':''}${x.anon?' anon':''}"><b>${fmt(x.place)}</b><span>${esc(x.name)}${x.you?' (you)':''}</span><b>${x.pts}</b></div>`;
+ const m=s.mine,L=s.top,cut=L.length>30&&!b.dataset.all?25:L.length,own=L.find(x=>x.you)||m,row=x=>`<div class="who${x.you?' you':''}${x.anon?' anon':''}"><b>${fmt(x.place)}</b><span>${x.anon?'No name':esc(x.name)}${x.you?' (you)':''}</span><b>${x.pts}</b></div>`;
  b.hidden=false;b.innerHTML=`<h3>Today's leaderboard</h3>${L.slice(0,cut).map(row).join('')||'<p class="soft">No scores yet.</p>'}${own&&!L.slice(0,cut).includes(own)?row(own):''}${cut<L.length?`<button type="button" class="alt" id="nall">Show all ${fmt(L.length)}</button>`:''}${m?'<button type="button" class="alt" id="nedit">Change nickname</button>':''}<form id="nf"${m?' hidden':''}><label for="nick">${m?'New nickname':'Add your nickname'}</label><div class="row"><input id="nick" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button>Save</button></div><p class="soft" id="nmsg" role="status">Everyone who plays can see it.</p></form>`;
  if($('nall'))$('nall').onclick=()=>{b.dataset.all=1;names(d)};$('nick').value=m?m.name:saved;if(add&&s.problem)$('nmsg').textContent=NICK[s.problem]||NICK.word;
  if(m)$('nedit').onclick=()=>{$('nedit').hidden=true;$('nf').hidden=false;$('nick').focus();$('nick').select()};
@@ -446,7 +446,7 @@ let shown=0,walkMs=0,hush=0;function arrive(i){const b=$('banner');b.innerHTML=`
 let mute=get('mute',false),ac=null;function tone(list){if(mute)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();list.forEach(([f,at,len])=>{const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+at;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.09,s);v.gain.exponentialRampToValueAtTime(.001,s+len);o.connect(v).connect(ac.destination);o.start(s);o.stop(s+len)})}catch{}}
 const label=()=>$('snd').textContent=mute?'Sound off':'Sound on';label();$('snd').onclick=()=>{mute=!mute;put('mute',mute);label();tone([[660,0,.15]])};
 
-let missed=get("missed",[]),days=get('days',{}),S=get('run',null),tick=0,walk=0;
+let days=get('days',{}),S=get('run',null),tick=0,walk=0;
 const fmt=n=>n.toLocaleString('en-US'),sum=r=>r.reduce((s,x)=>s+x.p,0),alt=p=>Math.round(BASE+p*(TOP-BASE)/700);
 const mark=e=>MARKS.filter(m=>m[0]<=e).pop()[1],P=id=>BANK.find(p=>p.id===id);
 function place(p){const e=alt(p);cur=p;{const i=MARKS.filter(m=>m[0]<=e).length-1;if(i>shown)arrive(i);shown=i}const h=(e-BASE)/(TOP-BASE)*100;$("bar").firstChild.style.width=h+"%";$("rail").firstChild.style.height=h+"%";document.querySelectorAll("#rail span").forEach((s,i)=>s.classList.toggle("hit",MARKS[i][0]<=e));
@@ -476,7 +476,7 @@ function draw(){clearInterval(tick);app.className="";const n=S.res.length;hike(s
   app.innerHTML=pips(S.res,n)+`<div class="ask"><h2>${p.q}</h2><div class="clock" id="clock"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="31" fill="none" stroke="#ffffff26" stroke-width="7"/><circle id="ring" cx="36" cy="36" r="31" fill="none" stroke="#ffc857" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg><b id="sec"></b></div></div>
   <form id="f" class="row" style="margin-top:20px"><input id="guess" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your rarest answer"><button>Submit</button><button type="button" id="skip" class="alt">Skip</button></form><div id="dym" hidden><p id="dymq" role="status"></p><div class="row"><button type="button" id="yes">Yes</button><button type="button" id="no" class="alt">No</button></div></div><p id="msg" class="soft" role="status">Wrong guesses are free. Keep trying until time runs out.</p>`;
   $('guess').focus({preventScroll:true});
-  const miss=w=>{const g=$('guess');missed=[...missed.filter(m=>m[1]!==w),[p.id,w]].slice(-200);put('missed',missed);
+  const miss=w=>{const g=$('guess');
    $('msg').textContent=`"${w}" isn't on our list. Try another.`;
    g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');g.focus({preventScroll:true});g.select();refit()};
   $('f').onsubmit=v=>{v.preventDefault();const w=$('guess').value.trim().slice(0,60);if(!w)return;$('dym').hidden=true;const a=judge(p,w);if(a)return lock(a);const c=near(p,w);if(!c)return miss(w);
@@ -489,10 +489,10 @@ function draw(){clearInterval(tick);app.className="";const n=S.res.length;hike(s
   $('next').onclick=()=>{if(last){const s=S;S=null;put('run',null);result(s.res,s.mode,s.day)}else{S.phase='ask';S.end=Date.now()+SECS*1e3;put('run',S);draw()}};if(r.a&&!calm){app.classList.add("walk");clearTimeout(hush);hush=setTimeout(()=>{app.classList.remove("walk");$("next")?.focus({preventScroll:true})},walkMs)}else $('next').focus({preventScroll:true})}}
 function result(r,mode,d){app.className="";clearInterval(tick);const pts=sum(r),e=alt(pts),all=Object.values(days).map(sum);hike(pts);
  app.innerHTML=pips(r,-1)+`<div class="big" style="color:var(--gold)">${fmt(e)} ft</div><h2>${pts===700?'You summited Mount Elbert':'You made it to '+mark(e)}</h2><p class="soft">${mode==='daily'?'Daily climb':'Practice'}, ${pts} of 700 points</p>
- <div class="row"><button id="copy">Copy score</button><button id="pr" class="alt">Start practice</button>${mode==='practice'?'<button id="hm" class="alt">Daily climb</button>':''}${missed.length?'<button id="ms" class="alt">Copy missed answers</button>':''}</div><p id="msg" role="status"></p>
+ <div class="row"><button id="copy">Copy score</button><button id="pr" class="alt">Start practice</button>${mode==='practice'?'<button id="hm" class="alt">Daily climb</button>':''}</div><p id="msg" role="status"></p>
  ${mode==='daily'&&ONLINE.url?'<div id="board" role="status"></div><div id="names" hidden></div>':''}${rank()}<div class="stats"><div><b>${all.length}</b>Climbs</div><div><b>${streak()}</b>Streak</div><div><b>${Math.max(0,...all)}</b>Best</div><div><b>${all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):0}</b>Average</div></div>
  ${days[dayNo()]?`<p class="soft">Next climb in ${until()}.</p>`:''}<ul>${r.map((x,i)=>line(x.a?TC[x.t]:'#7a4a52',x.a||'No answer',x.p,(P(x.id)||{q:''}).q).replace('</li>',()=>`<em data-same="${i}"></em>`+others(x)+'</li>')).join('')}</ul>`;
- shownDay=d;shownRes=r;standing(r,d);$('pr').onclick=()=>start('practice');if($("ms"))$("ms").onclick=async()=>{const s=missed.map(m=>m.join(": ")).join("\n");try{await navigator.clipboard.writeText(s);$("msg").textContent="Copied "+missed.length+" missed answers."}catch{$("msg").style.whiteSpace="pre-line";$("msg").textContent=s}};if($('hm'))$('hm').onclick=home;
+ shownDay=d;shownRes=r;standing(r,d);$('pr').onclick=()=>start('practice');if($('hm'))$('hm').onclick=home;
  $('copy').onclick=async()=>{const s=`Crimsillion ${mode==='daily'?'daily climb':'practice'}\n${r.map(x=>x.a?SQ[x.t]:'⬛').join('')}\n${fmt(e)} ft, ${pts}/700`;try{await navigator.clipboard.writeText(s);$('msg').textContent='Copied. Paste it in the group chat.'}catch{$('msg').style.whiteSpace='pre-line';$('msg').textContent=s}}}
 /* Phone keyboards cover the page without resizing it. Keep the answer box and buttons in the part that is still visible, plus the question when there is room. */
 const vv=window.visualViewport;

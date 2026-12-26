@@ -325,19 +325,21 @@ function near(p,raw){const n=norm(raw),k=key(n,p);if(!n||/\d/.test(n))return nul
  for(const [x,a] of p.k)for(const y of [n,k]){const m=Math.min(x.length,y.length),lim=m>=9?2:m>=4?1:0;if(!lim||Math.abs(x.length-y.length)>lim)continue;const d=lev(x,y);if(d<=lim&&d<bd){bd=d;best=a}}
  return best}
 function dayNo(){const s=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);return Math.round((Date.UTC(s[0],s[1]-1,s[2])-Date.UTC(2026,11,22))/864e5)+1}
-/* Deals prompts like a shuffled deck, k a day. A prompt always gets at least two days off before it returns, even across a reshuffle.
-   days = the prompts of recent earlier days, seen = the day each was last asked, so the first deck starts with whatever was not asked lately. */
-function deal(L,k,d,days,seen){const per=Math.floor(L.length/k),skip=days.length,ids=L.map(p=>p.id);days=[...days];
- for(let q=0;days.length<skip+d;q++){let o=[...ids],s=(q+1009)*7919%2147483647;for(let i=o.length-1;i;i--){s=s*16807%2147483647;const j=s%(i+1);[o[i],o[j]]=[o[j],o[i]]}
-  if(!q)o.sort((a,b)=>(seen[a]||0)-(seen[b]||0));
-  for(let t=0;t<per;t++){const rest=[...days.at(-1),...days.at(-2)],pick=[...o.filter(i=>!rest.includes(i)),...o.filter(i=>rest.includes(i))].slice(0,k);o=o.filter(i=>!pick.includes(i));days.push(pick)}}
- return days[skip+d-1]}
-/* The first three climbs (Dec 22 to 24, 2026) are fixed. The deck starts on day 4. */
-const PAST=['frats,nchc,majors,bldg,clubsports,sports,dorms'.split(','),'dispensaries,art,abroad,nhl,soros,mascot,clubs'.split(','),'clubsports,athletes,profs,classes,nearby,opponents,dorms'.split(',')],JOIN=4;
-function dailyIds(d){if(d<JOIN)return PAST[Math.max(d,1)-1];const seen={},L=BANK.filter(p=>p.g==="du"),odd=x=>x.filter((_,i)=>i%2),even=x=>x.filter((_,i)=>i%2===0);
- PAST.forEach((x,e)=>x.forEach((id,i)=>{if(i%2||e)seen[id]=e+1}));
- const u=deal(L.filter(p=>p.c),4,d-JOIN+1,PAST.map(even),seen),v=deal(L.filter(p=>!p.c),3,d-JOIN+1,PAST.map(odd),seen);
- return [u[0],v[0],u[1],v[1],u[2],v[2],u[3]]}
+/* Daily climbs. The first five (Dec 22 to 26, 2026) are fixed, and between them they asked every daily prompt.
+   From day 6 on, prompts are dealt in rounds: no prompt comes back until every one has been asked. When a round runs out
+   partway through a day, the next round starts that same day. Prompts also get two full days off, even between rounds.
+   Before adding or removing a daily prompt, copy the climbs already played into PLAN so past days stay the same. */
+const PLAN=['frats,nchc,majors,bldg,clubsports,sports,dorms','dispensaries,art,abroad,nhl,soros,mascot,clubs','clubsports,athletes,profs,classes,nearby,opponents,dorms','streets,alumni,redrocks,conf,frats,coach,celebs','teams,nchc,venues,bldg,majors,sports,abroad'].map(x=>x.split(','));
+let deck=[],round=0;
+function dailyIds(d){d=Math.max(d,1);const L=BANK.filter(p=>p.g==="du"),big=new Set(L.filter(p=>p.c).map(p=>p.id));
+ while(PLAN.length<d){const day=PLAN.length+1,last={},pick=[];PLAN.forEach((x,e)=>x.forEach(i=>last[i]=e+1));
+  while(pick.length<7){
+   if(!deck.length){deck=L.map(p=>p.id);let s=(++round+1009)*7919%2147483647;for(let i=deck.length-1;i;i--){s=s*16807%2147483647;const j=s%(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}}
+   const free=deck.filter(i=>!pick.includes(i)),ok=free.filter(i=>day-(last[i]||-9)>2),from=ok.length?ok:free.sort((a,b)=>last[a]-last[b]).slice(0,1),more=pick.filter(i=>big.has(i)).length<4,i=from.find(i=>big.has(i)===more)||from[0];
+   pick.push(i);deck=deck.filter(x=>x!==i)}
+  const a=pick.filter(i=>big.has(i)),b=pick.filter(i=>!big.has(i)),o=[];while(a.length||b.length){const x=a.length>=b.length?a:b;o.push(x.shift())}
+  PLAN.push(o)}
+ return [...PLAN[d-1]]}
 if(typeof document!=='undefined'){
 const $=i=>document.getElementById(i),app=$('app'),TC=['#c9a58a','#ef8a55','#ff5c74','#ffc84a','#ffffff'],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('dukrillion-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('dukrillion-'+k,JSON.stringify(v))}catch{}};
